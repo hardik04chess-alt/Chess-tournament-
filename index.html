@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Tournament Manager</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    margin:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+
+input,select,button{
+    padding:8px;
+    margin:5px;
+}
+
+button{
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#222;
+    color:white;
+}
+
+.rank1{
+    background:gold;
+}
+
+.rank2{
+    background:silver;
+}
+
+.rank3{
+    background:#cd7f32;
+    color:white;
+}
+</style>
+</head>
+<body>
+
+<h1>🏆 Chess Tournament Manager</h1>
+
+<div class="card">
+<h2>Add Player</h2>
+<input id="playerName" placeholder="Player Name">
+<button onclick="addPlayer()">Add Player</button>
+</div>
+
+<div class="card">
+<h2>Players</h2>
+<ul id="playerList"></ul>
+</div>
+
+<div class="card">
+<h2>Add Game Result</h2>
+
+<select id="white"></select>
+
+<select id="black"></select>
+
+<select id="result">
+<option value="1">White Wins (1-0)</option>
+<option value="0">Black Wins (0-1)</option>
+<option value="0.5">Draw (½-½)</option>
+</select>
+
+<button onclick="addGame()">Save Result</button>
+</div>
+
+<div class="card">
+<h2>Games</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>White</th>
+<th>Black</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody id="gamesTable"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>Live Ranking</h2>
+
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Player</th>
+<th>Points</th>
+</tr>
+</thead>
+
+<tbody id="rankingTable"></tbody>
+
+</table>
+</div>
+
+<script>
+
+let players=[];
+let games=[];
+
+function addPlayer(){
+
+let name=document.getElementById("playerName").value.trim();
+
+if(name==="") return;
+
+players.push({
+name:name,
+points:0
+});
+
+document.getElementById("playerName").value="";
+
+updatePlayers();
+updateRanking();
+
+}
+
+function updatePlayers(){
+
+let list=document.getElementById("playerList");
+list.innerHTML="";
+
+let white=document.getElementById("white");
+let black=document.getElementById("black");
+
+white.innerHTML="";
+black.innerHTML="";
+
+players.forEach((p,index)=>{
+
+let li=document.createElement("li");
+li.textContent=p.name;
+list.appendChild(li);
+
+let o1=document.createElement("option");
+o1.value=index;
+o1.textContent=p.name;
+
+let o2=document.createElement("option");
+o2.value=index;
+o2.textContent=p.name;
+
+white.appendChild(o1);
+black.appendChild(o2);
+
+});
+
+}
+
+function addGame(){
+
+let w=parseInt(document.getElementById("white").value);
+let b=parseInt(document.getElementById("black").value);
+
+if(w===b){
+alert("Players must be different");
+return;
+}
+
+let result=parseFloat(document.getElementById("result").value);
+
+if(result===1){
+
+players[w].points+=1;
+
+games.push({
+white:players[w].name,
+black:players[b].name,
+result:"1-0"
+});
+
+}
+
+else if(result===0){
+
+players[b].points+=1;
+
+games.push({
+white:players[w].name,
+black:players[b].name,
+result:"0-1"
+});
+
+}
+
+else{
+
+players[w].points+=0.5;
+players[b].points+=0.5;
+
+games.push({
+white:players[w].name,
+black:players[b].name,
+result:"½-½"
+});
+
+}
+
+updateGames();
+updateRanking();
+
+}
+
+function updateGames(){
+
+let table=document.getElementById("gamesTable");
+table.innerHTML="";
+
+games.forEach((g,index)=>{
+
+table.innerHTML+=`
+<tr>
+<td>${index+1}</td>
+<td>${g.white}</td>
+<td>${g.black}</td>
+<td>${g.result}</td>
+</tr>
+`;
+
+});
+
+}
+
+function updateRanking(){
+
+let ranking=[...players];
+
+ranking.sort((a,b)=>b.points-a.points);
+
+let table=document.getElementById("rankingTable");
+table.innerHTML="";
+
+ranking.forEach((p,index)=>{
+
+let cls="";
+
+if(index===0) cls="rank1";
+if(index===1) cls="rank2";
+if(index===2) cls="rank3";
+
+table.innerHTML+=`
+<tr class="${cls}">
+<td>${index+1}</td>
+<td>${p.name}</td>
+<td>${p.points}</td>
+</tr>
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
